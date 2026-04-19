@@ -1,0 +1,147 @@
+import java.util.Scanner;
+import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
+    class GameBoard {
+        private int width;
+        private int height;
+        private char[][] board;
+        public GameBoard(int width, int height) {
+            this.width = width;
+            this.height = height;
+            board = new char[height][width];
+            clearBoard();
+        }
+        public void clearBoard() {
+            for (int i = 0; i < height; i++) {
+                for (int j = 0; j < width; j++) {
+                    board[i][j] = '.';
+                }
+            }
+        }
+             public void updateBoard(Pacman pacman, java.util.List<Ghost> ghosts, java.util.List<Food> foods) {
+               clearBoard();
+               for (Food f : foods) board[f.getY()][f.getX()] = 'F';
+               for (Ghost g : ghosts) board[g.getY()][g.getX()] = 'G';
+               board[pacman.getY()][pacman.getX()] = 'P';
+             }
+             public void printBoard() {
+                for (int i = 0; i < height; i++) {
+                for (int j = 0; j < width; j++) {
+                    System.out.print(board[i][j] + " ");
+                }
+                System.out.println();
+            }
+        }
+        public int getWidth() { return width; }
+        public int getHeight() { return height; }
+    }
+    class Pacman {
+        private int x, y;
+        public Pacman(int startX, int startY) {
+            this.x = startX;
+            this.y = startY;
+        }
+        public void move(char direction, GameBoard board) {
+            switch (direction) {
+                case '^':
+                    if (y > 0) y--;
+                    break;
+                case 'v':
+                    if (y < board.getHeight() - 1) y++;
+                    break;
+                case '<':
+                    if (x > 0) x--;
+                    break;
+                case '>':
+                    if (x < board.getWidth() - 1) x++;
+                    break;
+            }
+        }
+        public int getX() {
+            return x;
+        }
+        public int getY() {
+            return y;
+        }
+    }
+    class Ghost {
+        private int x, y;
+        private Random rand = new Random();
+        public Ghost(int startX, int startY ) {
+            this.x = rand.nextInt(startX);
+            this.y = rand.nextInt(startY);
+        }
+        public void move(GameBoard board) {
+            int dir = rand.nextInt(4);
+            switch (dir) {
+                case 0:
+                    if (y > 0) y--;
+                    break;
+                case 1:
+                    if (y < board.getHeight() - 1) y++;
+                    break;
+                case 2:
+                    if (x > 0) x--;
+                    break;
+                case 3:
+                    if (x < board.getWidth() - 1) x++;
+                    break;
+            }
+        }
+        public int getX() { return x; }
+        public int getY() { return y; }
+    }
+    class Food {
+        private int x, y;
+        private Random rand = new Random();
+        public Food(int startX, int startY) {
+            this.x = rand.nextInt(startX);
+            this.y = rand.nextInt(startY);
+        }
+        public int getX() { return x; }
+        public int getY() { return y; }
+    }
+    class PacmanGame{
+        public static void main(String[] args) {
+            Scanner sc = new Scanner(System.in);
+            GameBoard board = new GameBoard(10, 10);
+            Pacman pacman = new Pacman(0, 0);
+            int score = 0;
+            List<Ghost> ghosts = new ArrayList<>();
+            ghosts.add(new Ghost(10,5));
+            ghosts.add(new Ghost(3, 10));
+            ghosts.add(new Ghost(6,4));
+            boolean running = true;
+            List<Food> foods = new ArrayList<>();
+            foods.add(new Food(8, 3));
+            foods.add(new Food(5, 2));
+            while (running) {
+                foods.add(new Food(3, 7));
+                board.updateBoard(pacman, ghosts, foods);
+                System.out.println("Score: " + score); // SHOW SCORE
+                board.printBoard();
+                System.out.println("Move (^ for up,< for backward,v for down,> for forward): ");
+                char move = sc.next().charAt(0);
+                pacman.move(move, board);
+
+                for (Ghost g : ghosts) {
+                    g.move(board);
+                    if (pacman.getX() == g.getX() && pacman.getY() == g.getY()) {
+                        System.out.println("Game Over! Final Score: " + score);
+                        running = false;
+                    }
+                }
+                for (int i = 0; i < foods.size(); i++) {
+                    if (pacman.getX() == foods.get(i).getX() && pacman.getY() == foods.get(i).getY()) {
+                        score += 10;
+                        foods.remove(i);
+                    }
+                }
+                if (foods.isEmpty()) {
+                    System.out.println("You Win! Final Score: " + score);
+                    running = false;
+                }
+            }
+        }
+    }
